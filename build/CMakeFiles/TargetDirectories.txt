@@ -1,0 +1,3 @@
+D:/game_tpi/build/CMakeFiles/game.dir
+D:/game_tpi/build/CMakeFiles/edit_cache.dir
+D:/game_tpi/build/CMakeFiles/rebuild_cache.dir
