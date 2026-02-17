@@ -20,12 +20,12 @@ struct Player {
     float y;
     float speed;
     SDL_Texture* texture;
-}
+};
 
 int main() {
     // Init SDL
     SDL_Init(SDL_INIT_VIDEO);
-    IMG_Init(IMG_INIT_JPG);
+    IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
 
     SDL_Window* window = SDL_CreateWindow("game_tpi", 100, 100, 800, 600, SDL_WINDOW_SHOWN);
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
@@ -64,9 +64,19 @@ int main() {
         catch (...) { tiles.push_back(0); }
     }
 
-    float zoom = 0.3f;
-    float camX = 70 * tileWidth  - 400.0f / zoom;
-    float camY = 65 * tileHeight - 300.0f / zoom;
+    Player player;
+    player.x = 60 * tileWidth;
+    player.y = 60 * tileHeight;
+    player.speed = 3.0f;
+    player.speed = 3.0f;
+    player.texture = IMG_LoadTexture(renderer, "D:/game_tpi/image/craftpix-net-555940-free-base-4-direction-male-character-pixel-art/PNG/Unarmed/Without_shadow/Unarmed_Walk_without_shadow.png");
+
+    if (!player.texture) std::cerr << "Player texture failed: " << IMG_GetError() << std::endl;
+    else std::cout << "Player texture loaded OK" << std::endl;
+
+    float zoom = 1.0f;
+    float camX = player.x - 400.0f / zoom;
+    float camY = player.y - 300.0f / zoom;
 
     // Game loop
     bool running = true;
@@ -84,10 +94,21 @@ int main() {
 
         float camSpeed = 8.0f / zoom;
         const Uint8* keys = SDL_GetKeyboardState(nullptr);
+        // Camera move
         if (keys[SDL_SCANCODE_LEFT])  camX -= camSpeed;
         if (keys[SDL_SCANCODE_RIGHT]) camX += camSpeed;
         if (keys[SDL_SCANCODE_UP])    camY -= camSpeed;
         if (keys[SDL_SCANCODE_DOWN])  camY += camSpeed;
+
+        // Player move
+        if (keys[SDL_SCANCODE_W]) player.y -= player.speed;
+        if (keys[SDL_SCANCODE_S]) player.y += player.speed;
+        if (keys[SDL_SCANCODE_A]) player.x -= player.speed;
+        if (keys[SDL_SCANCODE_D]) player.x += player.speed;
+
+        // Camera follows player
+        camX = player.x - 400.0f / zoom;
+        camY = player.y - 300.0f / zoom;
 
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
@@ -120,8 +141,18 @@ int main() {
                 SDL_RenderCopy(renderer, ts->texture, &src, &dst);
             }
         }
-
+        // Draw player
+        SDL_Rect playerSrc = { 0, 0, 64, 64 };
+        SDL_Rect playerDst = {
+            (int)((player.x - camX) * zoom),
+            (int)((player.y - camY) * zoom),
+            (int)(64 * zoom),
+            (int)(64 * zoom)
+        };
+        SDL_RenderCopy(renderer, player.texture, &playerSrc, &playerDst);
         SDL_RenderPresent(renderer);
+
+        
     }
 
     for (auto& ts : tilesets) SDL_DestroyTexture(ts.texture);
